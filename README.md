@@ -307,6 +307,15 @@ Instrumentator().add(
 ).instrument(app).expose(app)
 ```
 
+The in-progress gauge takes its static labels from the constructor:
+
+```python
+Instrumentator(
+    should_instrument_requests_inprogress=True,
+    custom_labels={"environment": "dev"},
+)
+```
+
 ### Exposing endpoint
 
 To expose an endpoint for the metrics either follow

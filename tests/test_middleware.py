@@ -6,7 +6,7 @@ from fastapi import BackgroundTasks, FastAPI, responses, status
 from fastapi.testclient import TestClient
 from helpers import utils
 from httpx2 import ASGITransport, AsyncClient
-from prometheus_client import REGISTRY
+from prometheus_client import REGISTRY, generate_latest
 from starlette.requests import Request
 
 from prometheus_fastapi_instrumentator import Instrumentator, metrics
@@ -480,3 +480,28 @@ async def test_inprogress_gauge_excludes_background_task():
             'http_requests_inprogress{handler="/with-background",method="GET"} 0.0'
             in after_bg_metrics
         )
+
+
+@pytest.mark.parametrize(
+    "inprogress_labels,expected",
+    [
+        (False, 'http_requests_inprogress{env="dev"} 1.0'),
+        (True, 'http_requests_inprogress{env="dev",handler="/",method="GET"} 1.0'),
+    ],
+    ids=["without_labels", "with_labels"],
+)
+def test_inprogress_gauge_custom_labels(inprogress_labels, expected):
+    utils.reset_collectors()
+    app = FastAPI()
+
+    @app.get("/")
+    def read_root():
+        return generate_latest().decode()
+
+    Instrumentator(
+        should_instrument_requests_inprogress=True,
+        inprogress_labels=inprogress_labels,
+        custom_labels={"env": "dev"},
+    ).instrument(app)
+
+    assert expected in TestClient(app).get("/").json()

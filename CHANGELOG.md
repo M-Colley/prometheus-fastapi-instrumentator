@@ -7,7 +7,16 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0).
 
 ## Unreleased
 
-Nothing.
+### Added
+
+- New optional `Instrumentator()` parameter `custom_labels` for static labels on
+  the `inprogress` gauge and on the default metrics used if none are added.
+
+### Fixed
+
+- Fixed `inprogress` gauge ignoring `custom_labels` passed to the middleware.
+  Raised in
+  [#331](https://github.com/trallnag/prometheus-fastapi-instrumentator/issues/331).
 
 ## [8.1.1](https://github.com/trallnag/prometheus-fastapi-instrumentator/compare/v8.1.0...v8.1.1) / 2026-12-09
 

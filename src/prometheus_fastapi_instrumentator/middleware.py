@@ -118,6 +118,7 @@ class PrometheusInstrumentatorMiddleware:
                 if self.inprogress_labels
                 else ()
             )
+            labels += tuple(custom_labels)
             self.inprogress = Gauge(
                 name=self.inprogress_name,
                 documentation="Number of HTTP requests in progress.",
@@ -205,8 +206,10 @@ class PrometheusInstrumentatorMiddleware:
     def _get_inprogress(self, request: Request, handler: str) -> Optional[Gauge]:
         if self.inprogress is None:
             return None
-        if self.inprogress_labels:
-            return self.inprogress.labels(request.method, handler)
+        label_values = [request.method, handler] if self.inprogress_labels else []
+        label_values += self.custom_labels.values()
+        if label_values:
+            return self.inprogress.labels(*label_values)
         return self.inprogress
 
     def _inprogress_inc(self, request: Request, handler: str) -> None:
